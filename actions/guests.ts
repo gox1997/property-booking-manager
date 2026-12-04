@@ -69,3 +69,28 @@ export async function updateGuest(
     revalidatePath("/", "layout");
     return { success: true };
 }
+
+export async function deleteGuest(id: string): Promise<ActionResult> {
+    const parsedId = bookingIdSchema.safeParse(id);
+    if (!parsedId.success) return fail(NOT_FOUND);
+
+    const authed = await getAuthedClient();
+    if (!authed) return fail(NOT_SIGNED_IN);
+
+    const { data, error } = await authed.supabase
+        .from("guests")
+        .delete()
+        .eq("id", parsedId.data)
+        .select("id");
+    if (error) {
+        return fail(
+            describeDbError(error, {
+                "23503": "This guest has bookings and can't be deleted.",
+            }),
+        );
+    }
+    if (data.length === 0) return fail(NOT_FOUND);
+
+    revalidatePath("/", "layout");
+    return { success: true };
+}

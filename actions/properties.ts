@@ -85,8 +85,7 @@ export async function deleteProperty(id: string): Promise<ActionResult> {
     if (error) {
         return fail(
             describeDbError(error, {
-                "23503":
-                    "This property still has bookings. Cancel or delete them first.",
+                "23503": "This property has bookings and can't be deleted.",
             }),
         );
     }
