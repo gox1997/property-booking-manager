@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import {
     BarChart3,
     CalendarDays,
-    CircleHelp,
     House,
     LayoutDashboard,
     LogOut,
@@ -159,10 +158,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         </span>
                     </div>
                     <div className="flex items-center gap-3">
-                        <CircleHelp
-                            size={18}
-                            className="hidden text-muted-foreground sm:block"
-                        />
                         <Button
                             onClick={() => setBookingOpen(true)}
                             className="h-9 px-3.5"
