@@ -13,13 +13,7 @@ import {
     UsersRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-    DEMO_TODAY,
-    initials,
-    money,
-    nightsBetween,
-    shortDate,
-} from "@/lib/manager-data";
+import { initials, money, nightsBetween, shortDate } from "@/lib/manager-data";
 import { useManager } from "./store";
 
 export function Status({ value }: { value: string }) {
@@ -48,6 +42,7 @@ export function Dashboard() {
         today,
         todayFormatted,
         currentMonth,
+        now,
         firstName,
     } = useManager();
 
@@ -68,8 +63,9 @@ export function Dashboard() {
     const getGuest = (id: string) => guests.find((g) => g.id === id);
     const getProperty = (id: string) => properties.find((p) => p.id === id);
 
-    // 3. Time-aware greeting
-    const hour = new Date().getHours();
+    // 3. Time-aware greeting (hour comes from the server-computed date so the
+    // client render matches SSR — no hydration mismatch).
+    const hour = Number(now.slice(11, 13));
     const greeting =
         hour < 12
             ? "Good morning"
@@ -279,35 +275,21 @@ export function Dashboard() {
                                             </p>
                                             <p className="mt-1 text-[11px] text-muted-foreground">
                                                 {money(p.rate)} / night · Next:{" "}
-                                                {active
-                                                    .filter(
-                                                        (b) =>
-                                                            b.propertyId ===
-                                                                p.id &&
-                                                            b.checkIn >
-                                                                DEMO_TODAY,
-                                                    )
-                                                    .sort((a, b) =>
-                                                        a.checkIn.localeCompare(
-                                                            b.checkIn,
-                                                        ),
-                                                    )[0]
-                                                    ? shortDate(
-                                                          active
-                                                              .filter(
-                                                                  (b) =>
-                                                                      b.propertyId ===
-                                                                          p.id &&
-                                                                      b.checkIn >
-                                                                          DEMO_TODAY,
-                                                              )
-                                                              .sort((a, b) =>
-                                                                  a.checkIn.localeCompare(
-                                                                      b.checkIn,
-                                                                  ),
-                                                              )[0].checkIn,
-                                                      )
-                                                    : "—"}
+                                                {(() => {
+                                                    const nextCheckIn = active
+                                                        .filter(
+                                                            (b) =>
+                                                                b.propertyId ===
+                                                                    p.id &&
+                                                                b.checkIn >
+                                                                    today,
+                                                        )
+                                                        .map((b) => b.checkIn)
+                                                        .sort()[0];
+                                                    return nextCheckIn
+                                                        ? shortDate(nextCheckIn)
+                                                        : "—";
+                                                })()}
                                             </p>
                                         </div>
                                         <Status
@@ -331,7 +313,7 @@ export function Dashboard() {
                                     Today&apos;s activity
                                 </h2>
                                 <p className="mt-1 text-xs text-muted-foreground">
-                                    Monday, June 15
+                                    {todayFormatted}
                                 </p>
                             </div>
                             <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">

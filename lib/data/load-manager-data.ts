@@ -65,5 +65,6 @@ export async function loadManagerData(): Promise<ManagerData> {
         today,
         todayFormatted,
         currentMonth,
+        now: now.toISOString(),
     };
 }

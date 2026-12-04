@@ -40,8 +40,8 @@ export interface ManagerData {
     today: string; // YYYY-MM-DD for DB filtering
     todayFormatted: string; // e.g., "Monday, June 15, 2026"
     currentMonth: string; // e.g., "2026-06" for monthly stats
+    now: string; // ISO timestamp captured on the server (avoids client/server date drift)
 }
-export const DEMO_TODAY = "2026-06-15";
 export const nightsBetween = (start: string, end: string) =>
     Math.round(
         (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) /
