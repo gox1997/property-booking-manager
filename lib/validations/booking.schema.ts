@@ -3,7 +3,7 @@ import {
     BOOKING_STATUSES,
     type TablesInsert,
 } from "../../types/database.types";
-import { isIsoDate } from "../utils/date-overlap";
+import { isIsoDate } from "../helpers/date-overlap";
 
 const isoDate = z
     .string()
@@ -65,6 +65,13 @@ const dateOrderIssue = {
     path: ["check_out"],
 };
 
+/** Client input for creating a booking: the server computes total_price. */
+export const createBookingSchema = bookingBaseSchema
+    .omit({ total_price: true })
+    .refine(checkOutAfterCheckIn, dateOrderIssue);
+
+export const bookingIdSchema = z.uuid();
+
 export const bookingSchema = bookingBaseSchema.refine(
     checkOutAfterCheckIn,
     dateOrderIssue,
@@ -78,6 +85,7 @@ export type PropertyUpdateInput = z.infer<typeof propertyUpdateSchema>;
 export type GuestInput = z.infer<typeof guestSchema>;
 export type GuestUpdateInput = z.infer<typeof guestUpdateSchema>;
 export type BookingInput = z.infer<typeof bookingSchema>;
+export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 export type BookingUpdateInput = z.infer<typeof bookingUpdateSchema>;
 
 // Compile-time guard: validated input must stay assignable to the DB insert types.

@@ -4,9 +4,13 @@ import type { Database } from "../../types/database.types";
 import { getSupabaseEnv } from "./env";
 
 const LOGIN_PATH = "/login";
+const HOME_PATH = "/dashboard";
+
+/** Pages only for signed-out users; signed-in users are sent to the dashboard. */
+const AUTH_PATHS: readonly string[] = [LOGIN_PATH, "/register"];
 
 /** Routes reachable without a session. Everything else requires login. */
-const PUBLIC_PATHS: readonly string[] = [LOGIN_PATH, "/auth"];
+const PUBLIC_PATHS: readonly string[] = [...AUTH_PATHS, "/auth"];
 
 function isPublicPath(pathname: string): boolean {
     return PUBLIC_PATHS.some(
@@ -74,8 +78,8 @@ export async function updateSession(
         return redirectTo(request, LOGIN_PATH, response, pathname);
     }
 
-    if (user && pathname === LOGIN_PATH) {
-        return redirectTo(request, "/", response);
+    if (user && AUTH_PATHS.includes(pathname)) {
+        return redirectTo(request, HOME_PATH, response);
     }
 
     return response;

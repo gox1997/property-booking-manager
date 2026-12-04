@@ -4,10 +4,10 @@ import { usePathname } from "next/navigation";
 import {
     BarChart3,
     CalendarDays,
-    ChevronDown,
     CircleHelp,
     House,
     LayoutDashboard,
+    LogOut,
     Menu,
     Plus,
     Sparkles,
@@ -15,6 +15,7 @@ import {
     X,
 } from "lucide-react";
 import { useState } from "react";
+import { signOut } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { useManager } from "./store";
 import { BookingDialog } from "./booking-dialog";
@@ -29,19 +30,19 @@ function Logo() {
     return (
         <Link
             href="/dashboard"
-            className="flex items-center gap-2.5 text-xl font-bold tracking-tighter text-foreground"
+            className="flex items-center gap-2.5 text-xl font-bold tracking-[-.05em] text-foreground"
         >
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <House size={18} strokeWidth={2.4} />
             </span>
-            ProManage<span className="text-primary">.</span>
+            havenly<span className="text-primary">.</span>
         </Link>
     );
 }
 export function AppShell({ children }: { children: React.ReactNode }) {
     const path = usePathname();
     const [menu, setMenu] = useState(false);
-    const { setBookingOpen } = useManager();
+    const { setBookingOpen, userEmail } = useManager();
     return (
         <div className="min-h-screen lg:flex">
             <aside
@@ -108,20 +109,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
                     <div className="mt-6 flex items-center gap-2.5 border-t border-border pt-5">
                         <div className="flex size-9 items-center justify-center rounded-full bg-[#e5eee7] text-xs font-semibold text-primary">
-                            AM
+                            {(userEmail ?? "?").charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-xs font-semibold">
-                                Alex Morgan
+                                {userEmail ?? "Signed in"}
                             </p>
                             <p className="text-[11px] text-muted-foreground">
                                 Property manager
                             </p>
                         </div>
-                        <ChevronDown
-                            size={15}
-                            className="text-muted-foreground"
-                        />
+                        <form action={signOut}>
+                            <button
+                                type="submit"
+                                aria-label="Sign out"
+                                title="Sign out"
+                                className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                            >
+                                <LogOut size={15} />
+                            </button>
+                        </form>
                     </div>
                 </div>
             </aside>
@@ -167,7 +174,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         </Button>
                     </div>
                 </header>
-                <main className="mx-auto max-w-375 px-5 py-7 md:px-9 md:py-9">
+                <main className="mx-auto max-w-[1500px] px-5 py-7 md:px-9 md:py-9">
                     {children}
                 </main>
             </div>
