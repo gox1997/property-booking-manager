@@ -44,6 +44,13 @@ export async function signOut(): Promise<void> {
     redirect("/login");
 }
 
+/** Only allow same-site relative paths, never //host or absolute URLs. */
+function safeNext(value: string): string {
+    return value.startsWith("/") && !value.startsWith("//")
+        ? value
+        : "/dashboard";
+}
+
 export async function signInWithGoogle(
     next: string = "/dashboard",
 ): Promise<void> {
@@ -53,8 +60,10 @@ export async function signInWithGoogle(
     const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-            // Pass the 'next' path so the callback can redirect the user correctly
-            redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+            // Pass the 'next' path so the callback can redirect the user
+            // correctly. Sanitized here as defense in depth; the callback
+            // route validates it again before redirecting.
+            redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext(next))}`,
         },
     });
 
