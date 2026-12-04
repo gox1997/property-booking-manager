@@ -39,24 +39,44 @@ export function Avatar({ name }: { name: string }) {
     );
 }
 export function Dashboard() {
-    const { bookings, properties, guests, setBookingOpen } = useManager();
+    // 1. Destructure the new real-time values from the store
+    const {
+        bookings,
+        properties,
+        guests,
+        setBookingOpen,
+        today,
+        todayFormatted,
+        currentMonth,
+        firstName,
+    } = useManager();
+
+    // 2. Filter dynamically against the real `today` and `currentMonth`
     const active = bookings.filter((b) => b.status !== "Cancelled");
-    const arrivals = active.filter((b) => b.checkIn === DEMO_TODAY);
-    const departures = active.filter((b) => b.checkOut === DEMO_TODAY);
+    const arrivals = active.filter((b) => b.checkIn === today);
+    const departures = active.filter((b) => b.checkOut === today);
     const occupied = properties.filter((p) =>
         active.some(
             (b) =>
                 b.propertyId === p.id &&
-                b.checkIn <= DEMO_TODAY &&
-                b.checkOut > DEMO_TODAY,
+                b.checkIn <= today &&
+                b.checkOut > today,
         ),
     );
-    const revenue = active
-        .filter((b) => b.checkIn.startsWith("2026-06"))
-        .reduce((sum, b) => sum + b.total, 0);
+
     const recent = active.slice(0, 5);
     const getGuest = (id: string) => guests.find((g) => g.id === id);
     const getProperty = (id: string) => properties.find((p) => p.id === id);
+
+    // 3. Time-aware greeting
+    const hour = new Date().getHours();
+    const greeting =
+        hour < 12
+            ? "Good morning"
+            : hour < 18
+              ? "Good afternoon"
+              : "Good evening";
+
     const stats = [
         {
             label: "Monthly confirmed revenue",
@@ -65,7 +85,7 @@ export function Dashboard() {
                     .filter(
                         (b) =>
                             b.status === "Confirmed" &&
-                            b.checkIn.startsWith("2026-06"),
+                            b.checkIn.startsWith(currentMonth),
                     )
                     .reduce((sum, b) => sum + b.total, 0),
             ),
@@ -95,15 +115,14 @@ export function Dashboard() {
         <div className="flex flex-col gap-7">
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
+                    {/* 4. Real formatted date, removed "Demo date" */}
                     <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
                         <span className="size-1.5 rounded-full bg-primary" />{" "}
-                        MONDAY, JUNE 15, 2026{" "}
-                        <span className="font-normal normal-case">
-                            · Demo date
-                        </span>
+                        {todayFormatted.toUpperCase()}
                     </div>
+                    {/* 5. Time-aware greeting with real firstName */}
                     <h1 className="text-balance text-3xl font-semibold tracking-[-.045em] md:text-[32px]">
-                        Good morning, Alex{" "}
+                        {greeting}, {firstName}{" "}
                         <span className="text-primary">.</span>
                     </h1>
                     <p className="mt-2 text-[13px] text-muted-foreground">
@@ -424,9 +443,6 @@ export function Dashboard() {
                     </div>
                 </div>
             </div>
-            <p className="text-center text-[11px] text-muted-foreground">
-                ProManage demo · Changes last until you refresh
-            </p>
         </div>
     );
 }

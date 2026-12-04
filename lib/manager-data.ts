@@ -34,7 +34,12 @@ export interface ManagerData {
     properties: Property[];
     guests: Guest[];
     bookings: Booking[];
-    userEmail: string | null;
+    fullName: string;
+    firstName: string;
+    email: string | null;
+    today: string; // YYYY-MM-DD for DB filtering
+    todayFormatted: string; // e.g., "Monday, June 15, 2026"
+    currentMonth: string; // e.g., "2026-06" for monthly stats
 }
 export const DEMO_TODAY = "2026-06-15";
 export const nightsBetween = (start: string, end: string) =>

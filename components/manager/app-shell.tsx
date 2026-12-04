@@ -35,14 +35,14 @@ function Logo() {
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <House size={18} strokeWidth={2.4} />
             </span>
-            havenly<span className="text-primary">.</span>
+            ProManage
         </Link>
     );
 }
 export function AppShell({ children }: { children: React.ReactNode }) {
     const path = usePathname();
     const [menu, setMenu] = useState(false);
-    const { setBookingOpen, userEmail } = useManager();
+    const { setBookingOpen, email, fullName } = useManager();
     return (
         <div className="min-h-screen lg:flex">
             <aside
@@ -109,11 +109,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
                     <div className="mt-6 flex items-center gap-2.5 border-t border-border pt-5">
                         <div className="flex size-9 items-center justify-center rounded-full bg-[#e5eee7] text-xs font-semibold text-primary">
-                            {(userEmail ?? "?").charAt(0).toUpperCase()}
+                            {(fullName ?? "?").charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-xs font-semibold">
-                                {userEmail ?? "Signed in"}
+                                {fullName ?? "Signed in"}
                             </p>
                             <p className="text-[11px] text-muted-foreground">
                                 Property manager
@@ -159,9 +159,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         </span>
                     </div>
                     <div className="flex items-center gap-3">
-                        <span className="hidden text-xs text-muted-foreground sm:block">
-                            Demo workspace
-                        </span>
                         <CircleHelp
                             size={18}
                             className="hidden text-muted-foreground sm:block"
