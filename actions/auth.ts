@@ -43,3 +43,26 @@ export async function signOut(): Promise<void> {
     revalidatePath("/", "layout");
     redirect("/login");
 }
+
+export async function signInWithGoogle(
+    next: string = "/dashboard",
+): Promise<void> {
+    const supabase = await createClient();
+    const origin = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+            // Pass the 'next' path so the callback can redirect the user correctly
+            redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+        },
+    });
+
+    if (error) {
+        throw new Error(error.message);
+    }
+
+    if (data.url) {
+        redirect(data.url); // Redirects to Google's OAuth screen
+    }
+}
