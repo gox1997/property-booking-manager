@@ -19,7 +19,7 @@ import type {
     GuestInput,
     PropertyInput,
 } from "@/lib/validations/booking.schema";
-import { DEMO_TODAY, Guest, money, Property } from "@/lib/manager-data";
+import { Guest, money, Property } from "@/lib/manager-data";
 import { Avatar, Status } from "./dashboard";
 import { useManager } from "./store";
 const emptyProperty: Property = {
@@ -39,7 +39,7 @@ const emptyGuest: Guest = {
     documentId: "",
 };
 export function PropertiesView() {
-    const { properties, bookings } = useManager();
+    const { properties, bookings, today } = useManager();
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
     const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -138,8 +138,8 @@ export function PropertiesView() {
                             (b) =>
                                 b.propertyId === p.id &&
                                 b.status !== "Cancelled" &&
-                                b.checkIn <= DEMO_TODAY &&
-                                b.checkOut > DEMO_TODAY,
+                                b.checkIn <= today &&
+                                b.checkOut > today,
                         );
                         return (
                             <article

@@ -7,7 +7,7 @@ import {
     firstIssue,
     nullIfBlank,
 } from "@/lib/action-helpers";
-import { calculateNights, hasOverlap } from "@/lib/helpers/date-overlap";
+import { calculateNights } from "@/lib/helpers/date-overlap";
 import { getAuthedClient } from "@/lib/supabase/authed";
 import { describeDbError } from "@/lib/supabase/errors";
 import {
@@ -46,12 +46,18 @@ export async function createBooking(
     if (status !== "cancelled") {
         const { data: existing, error: existingError } = await supabase
             .from("bookings")
-            .select("id, check_in, check_out, status")
+            .select("id")
             .eq("property_id", property_id)
             .neq("status", "cancelled")
-            .gt("check_out", check_in);
+            .lt("check_in", check_out)
+            .gt("check_out", check_in)
+            .limit(1);
         if (existingError) return fail(describeDbError(existingError));
-        if (hasOverlap(existing, { check_in, check_out })) {
+        // Cheap early rejection for a friendlier message in the common case.
+        // The authoritative guard is the bookings_no_date_overlap exclusion
+        // constraint (see migration 002), which closes the race window where
+        // two concurrent requests both pass this check before inserting.
+        if (existing && existing.length > 0) {
             return fail(OVERLAP_ERROR);
         }
     }
@@ -71,7 +77,10 @@ export async function createBooking(
     });
     if (error) {
         return fail(
-            describeDbError(error, { "23503": "Property or guest not found." }),
+            describeDbError(error, {
+                "23503": "Property or guest not found.",
+                "23P01": OVERLAP_ERROR, // exclusion constraint violation
+            }),
         );
     }
 
@@ -105,12 +114,16 @@ export async function updateBookingStatus(
     if (current.status === "cancelled" && parsedStatus.data !== "cancelled") {
         const { data: others, error: othersError } = await supabase
             .from("bookings")
-            .select("id, check_in, check_out, status")
+            .select("id")
             .eq("property_id", current.property_id)
             .neq("status", "cancelled")
-            .gt("check_out", current.check_in);
+            .neq("id", current.id)
+            .lt("check_in", current.check_out)
+            .gt("check_out", current.check_in)
+            .limit(1);
         if (othersError) return fail(describeDbError(othersError));
-        if (hasOverlap(others, current, { excludeBookingId: current.id })) {
+        // Early rejection only; the exclusion constraint is the real guard.
+        if (others && others.length > 0) {
             return fail(OVERLAP_ERROR);
         }
     }
@@ -119,7 +132,13 @@ export async function updateBookingStatus(
         .from("bookings")
         .update({ status: parsedStatus.data })
         .eq("id", current.id);
-    if (error) return fail(describeDbError(error));
+    if (error) {
+        return fail(
+            describeDbError(error, {
+                "23P01": OVERLAP_ERROR, // exclusion constraint violation
+            }),
+        );
+    }
 
     revalidatePath("/", "layout");
     return { success: true };
