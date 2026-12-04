@@ -33,7 +33,14 @@ const statuses: BookingStatus[] = [
     "Cancelled",
 ];
 export function BookingsView() {
-    const { bookings, guests, properties, setBookingOpen } = useManager();
+    const {
+        bookings,
+        guests,
+        properties,
+        setBookingOpen,
+        currentMonth,
+        today,
+    } = useManager();
     const [statusError, setStatusError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
     const [view, setView] = useState<"list" | "calendar">("list");
@@ -41,7 +48,12 @@ export function BookingsView() {
     const [filter, setFilter] = useState("All statuses");
     const [propertyFilter, setPropertyFilter] = useState("All properties");
     const [selected, setSelected] = useState<string | null>(null);
-    const [month, setMonth] = useState(new Date(Date.UTC(2026, 5, 1)));
+    const [page, setPage] = useState(1);
+    // Start on the real current month (server-computed, so no hydration
+    // mismatch); "Today" jumps back to it from anywhere.
+    const [month, setMonth] = useState(
+        () => new Date(`${currentMonth}-01T00:00:00Z`),
+    );
     const booking = bookings.find((b) => b.id === selected);
     const guest = (id: string) => guests.find((g) => g.id === id);
     const property = (id: string) => properties.find((p) => p.id === id);
@@ -69,6 +81,13 @@ export function BookingsView() {
     );
     const move = (offset: number) =>
         setMonth(new Date(Date.UTC(year, m + offset, 1)));
+    const goToday = () =>
+        setMonth(new Date(`${today.slice(0, 7)}-01T00:00:00Z`));
+    // List-view pagination (calendar view still shows all filtered bookings).
+    const pageSize = 10;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    const safePage = Math.min(page, totalPages);
+    const pageRows = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
     return (
         <div className="flex flex-col gap-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -98,7 +117,10 @@ export function BookingsView() {
                                 aria-label="Search bookings"
                                 placeholder="Search guest or property..."
                                 value={query}
-                                onChange={(e) => setQuery(e.target.value)}
+                                onChange={(e) => {
+                                    setQuery(e.target.value);
+                                    setPage(1);
+                                }}
                                 className="field w-60"
                             />
                         </div>
@@ -106,7 +128,10 @@ export function BookingsView() {
                             aria-label="Filter property"
                             className="field w-40"
                             value={propertyFilter}
-                            onChange={(e) => setPropertyFilter(e.target.value)}
+                            onChange={(e) => {
+                                setPropertyFilter(e.target.value);
+                                setPage(1);
+                            }}
                         >
                             <option>All properties</option>
                             {properties.map((p) => (
@@ -119,7 +144,10 @@ export function BookingsView() {
                             aria-label="Filter booking status"
                             className="field w-40"
                             value={filter}
-                            onChange={(e) => setFilter(e.target.value)}
+                            onChange={(e) => {
+                                setFilter(e.target.value);
+                                setPage(1);
+                            }}
                         >
                             <option>All statuses</option>
                             {statuses.map((s) => (
@@ -168,7 +196,7 @@ export function BookingsView() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {filtered.map((b) => (
+                                    {pageRows.map((b) => (
                                         <tr key={b.id}>
                                             <td>
                                                 <div className="flex items-center gap-2.5">
@@ -232,9 +260,44 @@ export function BookingsView() {
                                 No bookings match your filters.
                             </p>
                         )}
-                        <div className="border-t border-border px-5 py-4 text-xs text-muted-foreground">
-                            Showing {filtered.length} booking
-                            {filtered.length === 1 ? "" : "s"}
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 text-xs text-muted-foreground">
+                            <span>
+                                Showing {(safePage - 1) * pageSize + (filtered.length ? 1 : 0)}–
+                                {Math.min(safePage * pageSize, filtered.length)}{" "}
+                                of {filtered.length} booking
+                                {filtered.length === 1 ? "" : "s"}
+                            </span>
+                            {totalPages > 1 && (
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-7 px-2.5 text-xs"
+                                        disabled={safePage <= 1}
+                                        onClick={() =>
+                                            setPage((p) => Math.max(1, p - 1))
+                                        }
+                                    >
+                                        Previous
+                                    </Button>
+                                    <span>
+                                        Page {safePage} of {totalPages}
+                                    </span>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-7 px-2.5 text-xs"
+                                        disabled={safePage >= totalPages}
+                                        onClick={() =>
+                                            setPage((p) =>
+                                                Math.min(totalPages, p + 1),
+                                            )
+                                        }
+                                    >
+                                        Next
+                                    </Button>
+                                </div>
+                            )}
                         </div>
                     </>
                 ) : (
@@ -248,6 +311,14 @@ export function BookingsView() {
                                 })}
                             </h2>
                             <div className="flex gap-1">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-8 px-3 text-xs"
+                                    onClick={goToday}
+                                >
+                                    Today
+                                </Button>
                                 <Button
                                     variant="outline"
                                     size="icon"

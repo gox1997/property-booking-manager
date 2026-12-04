@@ -42,11 +42,9 @@ export interface ManagerData {
     currentMonth: string; // e.g., "2026-06" for monthly stats
     now: string; // ISO timestamp captured on the server (avoids client/server date drift)
 }
-export const nightsBetween = (start: string, end: string) =>
-    Math.round(
-        (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) /
-            86400000,
-    );
+// Thin re-export so existing imports keep working; the single source of truth
+// for date math lives in lib/helpers/date-overlap.ts.
+export { calculateNights as nightsBetween } from "./helpers/date-overlap";
 export const money = (amount: number) =>
     new Intl.NumberFormat("en-IE", {
         style: "currency",
