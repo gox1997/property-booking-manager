@@ -16,8 +16,6 @@ jobs:
 
             - name: Setup pnpm
               uses: pnpm/action-setup@v4
-              with:
-                  version: 9
 
             - name: Setup Node.js
               uses: actions/setup-node@v4
@@ -40,5 +38,5 @@ jobs:
             - name: Production build
               run: pnpm build
               env:
-                  NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-                  NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+                  NEXT_PUBLIC_SUPABASE_URL: https://bavtuugodywaprjygqtp.supabase.co
+                  NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_tlA4OwglyimIjQWQTlxl2w_ANp2TJ-L
