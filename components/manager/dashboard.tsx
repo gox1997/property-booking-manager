@@ -10,7 +10,6 @@ import {
     House,
     KeyRound,
     Plus,
-    UsersRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { initials, money, nightsBetween, shortDate } from "@/lib/manager-data";

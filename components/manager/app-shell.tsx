@@ -41,7 +41,7 @@ function Logo() {
 export function AppShell({ children }: { children: React.ReactNode }) {
     const path = usePathname();
     const [menu, setMenu] = useState(false);
-    const { setBookingOpen, email, fullName } = useManager();
+    const { setBookingOpen, fullName } = useManager();
     return (
         <div className="min-h-screen lg:flex">
             <aside

@@ -55,13 +55,22 @@ export function BookingsView() {
         () => new Date(`${currentMonth}-01T00:00:00Z`),
     );
     const booking = bookings.find((b) => b.id === selected);
-    const guest = (id: string) => guests.find((g) => g.id === id);
-    const property = (id: string) => properties.find((p) => p.id === id);
+    const guestById = useMemo(
+        () => new Map(guests.map((g) => [g.id, g])),
+        [guests],
+    );
+    const propertyById = useMemo(
+        () => new Map(properties.map((p) => [p.id, p])),
+        [properties],
+    );
+    const guest = (id: string) => guestById.get(id);
+    const property = (id: string) => propertyById.get(id);
     const filtered = useMemo(
         () =>
             bookings.filter((b) => {
-                const text =
-                    `${guest(b.guestId)?.name} ${property(b.propertyId)?.name}`.toLowerCase();
+                const guestName = guestById.get(b.guestId)?.name ?? "";
+                const propertyName = propertyById.get(b.propertyId)?.name ?? "";
+                const text = `${guestName} ${propertyName}`.toLowerCase();
                 return (
                     text.includes(query.toLowerCase()) &&
                     (filter === "All statuses" || b.status === filter) &&
@@ -69,7 +78,7 @@ export function BookingsView() {
                         b.propertyId === propertyFilter)
                 );
             }),
-        [bookings, guests, properties, query, filter, propertyFilter],
+        [bookings, guestById, propertyById, query, filter, propertyFilter],
     );
     const year = month.getUTCFullYear(),
         m = month.getUTCMonth();
@@ -87,7 +96,10 @@ export function BookingsView() {
     const pageSize = 10;
     const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
     const safePage = Math.min(page, totalPages);
-    const pageRows = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+    const pageRows = filtered.slice(
+        (safePage - 1) * pageSize,
+        safePage * pageSize,
+    );
     return (
         <div className="flex flex-col gap-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -262,7 +274,10 @@ export function BookingsView() {
                         )}
                         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 text-xs text-muted-foreground">
                             <span>
-                                Showing {(safePage - 1) * pageSize + (filtered.length ? 1 : 0)}–
+                                Showing{" "}
+                                {(safePage - 1) * pageSize +
+                                    (filtered.length ? 1 : 0)}
+                                –
                                 {Math.min(safePage * pageSize, filtered.length)}{" "}
                                 of {filtered.length} booking
                                 {filtered.length === 1 ? "" : "s"}
