@@ -43,14 +43,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const [menu, setMenu] = useState(false);
     const { setBookingOpen, fullName } = useManager();
     return (
-        <div className="min-h-screen lg:flex">
+        <div className="min-h-screen md:flex">
             <aside
-                className={`${menu ? "flex" : "hidden"} fixed inset-y-0 left-0 z-40 w-64 flex-col border-r border-border bg-card px-5 py-7 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0`}
+                className={`${menu ? "flex" : "hidden"} fixed inset-y-0 left-0 z-40 w-64 flex-col border-r border-border bg-card px-5 py-7 md:sticky md:top-0 md:flex md:h-screen md:w-56 md:shrink-0 lg:w-60`}
             >
                 <div className="flex items-center justify-between">
                     <Logo />
                     <button
-                        className="lg:hidden"
+                        className="md:hidden"
                         onClick={() => setMenu(false)}
                         aria-label="Close navigation"
                     >
@@ -135,7 +135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                     aria-label="Close navigation"
                     onClick={() => setMenu(false)}
-                    className="fixed inset-0 z-30 bg-black/30 lg:hidden"
+                    className="fixed inset-0 z-30 bg-black/30 md:hidden"
                 />
             )}
             <div className="min-w-0 flex-1">
@@ -143,7 +143,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <div className="flex items-center gap-3">
                         <button
                             onClick={() => setMenu(true)}
-                            className="lg:hidden"
+                            className="md:hidden"
                             aria-label="Open navigation"
                         >
                             <Menu size={20} />
