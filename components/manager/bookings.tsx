@@ -25,6 +25,7 @@ import {
 } from "@/lib/manager-data";
 import { Avatar, Status } from "./dashboard";
 import { useManager } from "./store";
+
 const statuses: BookingStatus[] = [
     "Confirmed",
     "Checked In",
@@ -32,6 +33,7 @@ const statuses: BookingStatus[] = [
     "Checked Out",
     "Cancelled",
 ];
+
 export function BookingsView() {
     const {
         bookings,
@@ -49,11 +51,11 @@ export function BookingsView() {
     const [propertyFilter, setPropertyFilter] = useState("All properties");
     const [selected, setSelected] = useState<string | null>(null);
     const [page, setPage] = useState(1);
-    // Start on the real current month (server-computed, so no hydration
-    // mismatch); "Today" jumps back to it from anywhere.
+
     const [month, setMonth] = useState(
         () => new Date(`${currentMonth}-01T00:00:00Z`),
     );
+
     const booking = bookings.find((b) => b.id === selected);
     const guestById = useMemo(
         () => new Map(guests.map((g) => [g.id, g])),
@@ -65,6 +67,7 @@ export function BookingsView() {
     );
     const guest = (id: string) => guestById.get(id);
     const property = (id: string) => propertyById.get(id);
+
     const filtered = useMemo(
         () =>
             bookings.filter((b) => {
@@ -80,6 +83,7 @@ export function BookingsView() {
             }),
         [bookings, guestById, propertyById, query, filter, propertyFilter],
     );
+
     const year = month.getUTCFullYear(),
         m = month.getUTCMonth();
     const days = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
@@ -88,11 +92,12 @@ export function BookingsView() {
         { length: Math.ceil((days + first) / 7) * 7 },
         (_, i) => i - first + 1,
     );
+
     const move = (offset: number) =>
         setMonth(new Date(Date.UTC(year, m + offset, 1)));
     const goToday = () =>
         setMonth(new Date(`${today.slice(0, 7)}-01T00:00:00Z`));
-    // List-view pagination (calendar view still shows all filtered bookings).
+
     const pageSize = 10;
     const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
     const safePage = Math.min(page, totalPages);
@@ -100,31 +105,33 @@ export function BookingsView() {
         (safePage - 1) * pageSize,
         safePage * pageSize,
     );
+
     return (
-        <div className="flex flex-col gap-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
+        <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+            <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
+                <div className="min-w-0">
                     <p className="mb-2 text-[11px] font-semibold uppercase tracking-[.12em] text-primary">
                         Reservations
                     </p>
-                    <h1 className="text-3xl font-semibold tracking-[-.045em]">
+                    <h1 className="text-2xl font-semibold tracking-[-.045em] sm:text-3xl">
                         Bookings
                     </h1>
-                    <p className="mt-2 text-[13px] text-muted-foreground">
+                    <p className="mt-1.5 text-[13px] text-muted-foreground sm:mt-2">
                         Keep track of every stay, from arrival to departure.
                     </p>
                 </div>
                 <Button
-                    className="h-9 px-3.5"
+                    className="h-9 w-full shrink-0 px-3.5 sm:w-auto"
                     onClick={() => setBookingOpen(true)}
                 >
                     <Plus data-icon="inline-start" /> New booking
                 </Button>
             </div>
-            <section className="panel overflow-hidden">
-                <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <div className="relative">
+
+            <section className="panel min-w-0 overflow-hidden">
+                <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+                        <div className="relative w-full sm:w-60">
                             <input
                                 aria-label="Search bookings"
                                 placeholder="Search guest or property..."
@@ -133,12 +140,12 @@ export function BookingsView() {
                                     setQuery(e.target.value);
                                     setPage(1);
                                 }}
-                                className="field w-60"
+                                className="field w-full"
                             />
                         </div>
                         <select
                             aria-label="Filter property"
-                            className="field w-40"
+                            className="field w-full sm:w-40"
                             value={propertyFilter}
                             onChange={(e) => {
                                 setPropertyFilter(e.target.value);
@@ -154,7 +161,7 @@ export function BookingsView() {
                         </select>
                         <select
                             aria-label="Filter booking status"
-                            className="field w-40"
+                            className="field w-full sm:w-40"
                             value={filter}
                             onChange={(e) => {
                                 setFilter(e.target.value);
@@ -167,27 +174,29 @@ export function BookingsView() {
                             ))}
                         </select>
                     </div>
+
                     <div
-                        className="flex rounded-lg border border-border p-1"
+                        className="flex w-full rounded-lg border border-border p-1 sm:w-auto sm:self-start lg:self-auto"
                         role="group"
                         aria-label="Booking view"
                     >
                         <button
                             onClick={() => setView("list")}
                             aria-pressed={view === "list"}
-                            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${view === "list" ? "bg-accent text-primary" : "text-muted-foreground"}`}
+                            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium sm:flex-initial ${view === "list" ? "bg-accent text-primary" : "text-muted-foreground"}`}
                         >
                             <List size={15} /> List
                         </button>
                         <button
                             onClick={() => setView("calendar")}
                             aria-pressed={view === "calendar"}
-                            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${view === "calendar" ? "bg-accent text-primary" : "text-muted-foreground"}`}
+                            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium sm:flex-initial ${view === "calendar" ? "bg-accent text-primary" : "text-muted-foreground"}`}
                         >
                             <CalendarDays size={15} /> Calendar
                         </button>
                     </div>
                 </div>
+
                 {view === "list" ? (
                     <>
                         <div className="table-wrap">
@@ -257,7 +266,7 @@ export function BookingsView() {
                                                     onClick={() =>
                                                         setSelected(b.id)
                                                     }
-                                                    className="font-semibold text-primary"
+                                                    className="whitespace-nowrap font-semibold text-primary"
                                                 >
                                                     View details
                                                 </button>
@@ -272,7 +281,7 @@ export function BookingsView() {
                                 No bookings match your filters.
                             </p>
                         )}
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 text-xs text-muted-foreground">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3.5 text-xs text-muted-foreground sm:px-5 sm:py-4">
                             <span>
                                 Showing{" "}
                                 {(safePage - 1) * pageSize +
@@ -317,7 +326,7 @@ export function BookingsView() {
                     </>
                 ) : (
                     <div className="border-t border-border p-4">
-                        <div className="mb-4 flex items-center justify-between">
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                             <h2 className="font-semibold">
                                 {month.toLocaleDateString("en-GB", {
                                     month: "long",
@@ -420,6 +429,7 @@ export function BookingsView() {
                     </div>
                 )}
             </section>
+
             <Sheet
                 open={!!booking}
                 onOpenChange={(open) => {
@@ -430,7 +440,7 @@ export function BookingsView() {
                 }}
             >
                 <SheetContent className="w-full overflow-y-auto sm:max-w-md">
-                    <SheetHeader className="border-b border-border p-6">
+                    <SheetHeader className="border-b border-border p-4 sm:p-6">
                         <SheetTitle className="text-xl font-semibold">
                             Booking details
                         </SheetTitle>
@@ -439,32 +449,32 @@ export function BookingsView() {
                         </SheetDescription>
                     </SheetHeader>
                     {booking && (
-                        <div className="flex flex-col gap-6 px-6 pb-6">
-                            <div className="flex items-center gap-3">
+                        <div className="flex flex-col gap-5 px-4 pb-6 sm:gap-6 sm:px-6">
+                            <div className="flex min-w-0 items-center gap-3">
                                 <Avatar
                                     name={
                                         guest(booking.guestId)?.name ?? "Guest"
                                     }
                                 />
-                                <div>
-                                    <p className="font-semibold">
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate font-semibold">
                                         {guest(booking.guestId)?.name}
                                     </p>
-                                    <p className="mt-1 text-xs text-muted-foreground">
+                                    <p className="mt-1 truncate text-xs text-muted-foreground">
                                         {guest(booking.guestId)?.email}
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex flex-col gap-4 rounded-lg bg-muted p-4 text-sm">
-                                <div className="flex justify-between gap-4">
-                                    <span className="text-muted-foreground">
+                            <div className="flex flex-col gap-3.5 rounded-lg bg-muted p-4 text-sm sm:gap-4">
+                                <div className="flex items-start justify-between gap-4">
+                                    <span className="shrink-0 text-muted-foreground">
                                         Property
                                     </span>
-                                    <strong>
+                                    <strong className="text-right">
                                         {property(booking.propertyId)?.name}
                                     </strong>
                                 </div>
-                                <div className="flex justify-between">
+                                <div className="flex justify-between gap-4">
                                     <span className="text-muted-foreground">
                                         Check-in
                                     </span>
@@ -473,7 +483,7 @@ export function BookingsView() {
                                         {booking.checkIn.slice(0, 4)}
                                     </span>
                                 </div>
-                                <div className="flex justify-between">
+                                <div className="flex justify-between gap-4">
                                     <span className="text-muted-foreground">
                                         Check-out
                                     </span>
@@ -482,7 +492,7 @@ export function BookingsView() {
                                         {booking.checkOut.slice(0, 4)}
                                     </span>
                                 </div>
-                                <div className="flex justify-between">
+                                <div className="flex justify-between gap-4">
                                     <span className="text-muted-foreground">
                                         Length of stay
                                     </span>
@@ -494,7 +504,7 @@ export function BookingsView() {
                                         nights
                                     </span>
                                 </div>
-                                <div className="flex justify-between border-t border-border pt-4">
+                                <div className="flex justify-between gap-4 border-t border-border pt-3.5 sm:pt-4">
                                     <span className="text-muted-foreground">
                                         Total
                                     </span>
