@@ -31,6 +31,8 @@ function redirectTo(
     if (next) url.searchParams.set("next", next);
 
     const response = NextResponse.redirect(url);
+    // Carry every refreshed Supabase cookie onto the redirect response so
+    // the browser does not lose session updates when navigation occurs.
     for (const cookie of source.cookies.getAll()) {
         response.cookies.set(cookie);
     }
@@ -44,6 +46,12 @@ function redirectTo(
 export async function updateSession(
     request: NextRequest,
 ): Promise<NextResponse> {
+    // The OAuth callback exchanges the one-time PKCE code and writes the new
+    // session cookies itself. Do not refresh/redirect that request in proxy.
+    if (request.nextUrl.pathname === "/auth/callback") {
+        return NextResponse.next({ request });
+    }
+
     let response = NextResponse.next({ request });
     const { url, anonKey } = getSupabaseEnv();
 

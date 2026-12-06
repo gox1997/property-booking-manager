@@ -6,11 +6,15 @@ import { House } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signIn, signUp, signInWithGoogle } from "@/actions/auth";
 
-type Props = { mode: "login" | "register"; next: string };
+type Props = {
+    mode: "login" | "register";
+    next: string;
+    oauthError?: string;
+};
 
-export function AuthForm({ mode, next }: Props) {
+export function AuthForm({ mode, next, oauthError }: Props) {
     const router = useRouter();
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(oauthError ?? null);
     const [info, setInfo] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
     const isLogin = mode === "login";

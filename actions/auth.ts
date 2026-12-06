@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { fail, firstIssue } from "@/lib/action-helpers";
 import { createClient } from "@/lib/supabase/server";
 import { signInSchema, signUpSchema } from "@/lib/validations/auth.schema";
@@ -44,34 +45,97 @@ export async function signOut(): Promise<void> {
     redirect("/login");
 }
 
-/** Only allow same-site relative paths, never //host or absolute URLs. */
-function safeNext(value: string): string {
-    return value.startsWith("/") && !value.startsWith("//")
-        ? value
-        : "/dashboard";
+/** Return a safe same-origin path, or null when no custom path is supplied. */
+function safeNext(value: string): string | null {
+    if (
+        !value ||
+        value === "/dashboard" ||
+        !value.startsWith("/") ||
+        value.startsWith("//") ||
+        value.includes("\\") ||
+        /[\u0000-\u001f\u007f]/.test(value)
+    ) {
+        return null;
+    }
+
+    try {
+        const parsed = new URL(value, "https://promanage.invalid");
+        return parsed.origin === "https://promanage.invalid"
+            ? `${parsed.pathname}${parsed.search}${parsed.hash}`
+            : null;
+    } catch {
+        return null;
+    }
+}
+
+/** Resolve the public request origin behind local and reverse-proxy hosting. */
+async function getRequestOrigin(): Promise<string> {
+    const requestHeaders = await headers();
+    const forwardedHost = requestHeaders
+        .get("x-forwarded-host")
+        ?.split(",")[0]
+        ?.trim();
+    const host = forwardedHost || requestHeaders.get("host")?.trim();
+    const forwardedProto = requestHeaders
+        .get("x-forwarded-proto")
+        ?.split(",")[0]
+        ?.trim()
+        .toLowerCase();
+
+    if (host) {
+        const protocol =
+            forwardedProto === "http" || forwardedProto === "https"
+                ? forwardedProto
+                : /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)
+                  ? "http"
+                  : "https";
+
+        try {
+            return new URL(`${protocol}://${host}`).origin.replace(/\/$/, "");
+        } catch {
+            // Fall through to the configured site URL if the request host is invalid.
+        }
+    }
+
+    const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+    if (configuredSiteUrl) {
+        try {
+            return new URL(configuredSiteUrl.replace(/\/+$/, "")).origin.replace(
+                /\/$/,
+                "",
+            );
+        } catch {
+            // Use the local development origin as the final fallback.
+        }
+    }
+
+    return "http://localhost:3000";
 }
 
 export async function signInWithGoogle(
     next: string = "/dashboard",
 ): Promise<void> {
     const supabase = await createClient();
-    const origin = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+    const origin = await getRequestOrigin();
+    const safeNextPath = safeNext(next);
+    const callbackUrl = new URL("/auth/callback", origin);
+
+    // Keep the default callback URL clean so it exactly matches the common
+    // Supabase Redirect URL allowlist entry. Only custom safe paths add `next`.
+    if (safeNextPath) {
+        callbackUrl.searchParams.set("next", safeNextPath);
+    }
 
     const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-            // Pass the 'next' path so the callback can redirect the user
-            // correctly. Sanitized here as defense in depth; the callback
-            // route validates it again before redirecting.
-            redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext(next))}`,
+            redirectTo: callbackUrl.toString(),
         },
     });
 
-    if (error) {
-        throw new Error(error.message);
+    if (error || !data.url) {
+        redirect("/login?error=oauth_start_failed");
     }
 
-    if (data.url) {
-        redirect(data.url); // Redirects to Google's OAuth screen
-    }
+    redirect(data.url); // Redirects to Google's OAuth screen
 }
