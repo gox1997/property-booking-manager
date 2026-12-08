@@ -4,8 +4,8 @@ import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 export const metadata: Metadata = {
-    title: "ProManage | ProManage – Property & Guest Booking Management",
-    description: "A thoughtful home for your short-term rental business.",
+    title: "ProManage | Property & Guest Booking Management",
+    description: "Manage properties, guests, and bookings in one thoughtful workspace. Explore the read-only ProManage demo.",
 };
 export const viewport: Viewport = {
     colorScheme: "light",
