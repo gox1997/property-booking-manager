@@ -62,7 +62,7 @@ export function ProductPreview({ images = {}, showTabs = true }: { images?: Prev
   return <div className="product-preview">
     {showTabs && <div className="preview-tabs" role="group" aria-label="Product preview views">{views.map(item => <button key={item} aria-pressed={view === item} aria-controls="preview-panel" onClick={() => setView(item)}>{item}</button>)}</div>}
     <div className="browser-frame" id={showTabs ? "preview-panel" : undefined}>
-      <div className="browser-bar"><div className="browser-dots" aria-hidden="true"><i /><i /><i /></div><div className="browser-address">app.promanage.com / {view.toLowerCase()}</div><span className="browser-spacer" /></div>
+      <div className="browser-bar"><div className="browser-dots" aria-hidden="true"><i /><i /><i /></div><div className="browser-address">Illustrative preview / {view.toLowerCase()}</div><span className="browser-spacer" /></div>
       {images[view] ? <Image src={images[view]!} alt={`${view} product screenshot`} width={1600} height={900} className="preview-image" /> : <DashboardMockup view={view} />}
     </div>
   </div>;

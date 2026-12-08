@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { initials, money, nightsBetween, shortDate } from "@/lib/manager-data";
+import { monthlyConfirmedRevenue } from "@/lib/helpers/monthly-revenue";
 import { useManager } from "./store";
 
 export function Status({ value }: { value: string }) {
@@ -75,16 +76,8 @@ export function Dashboard() {
     const stats = [
         {
             label: "Monthly confirmed revenue",
-            value: money(
-                bookings
-                    .filter(
-                        (b) =>
-                            b.status === "Confirmed" &&
-                            b.checkIn.startsWith(currentMonth),
-                    )
-                    .reduce((sum, b) => sum + b.total, 0),
-            ),
-            sub: "Confirmed bookings this month",
+            value: money(monthlyConfirmedRevenue(bookings, currentMonth)),
+            sub: "Confirmed stays starting this month",
             icon: CircleDollarSign,
         },
         {

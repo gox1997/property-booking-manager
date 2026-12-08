@@ -1,28 +1,7 @@
 // app/auth/callback/route.ts
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
-
-/** Only allow same-site relative paths, never //host or absolute URLs. */
-function safeNext(value: string | null): string {
-    if (
-        !value ||
-        !value.startsWith("/") ||
-        value.startsWith("//") ||
-        value.includes("\\") ||
-        /[\u0000-\u001f\u007f]/.test(value)
-    ) {
-        return "/dashboard";
-    }
-
-    try {
-        const parsed = new URL(value, "https://promanage.invalid");
-        return parsed.origin === "https://promanage.invalid"
-            ? `${parsed.pathname}${parsed.search}${parsed.hash}`
-            : "/dashboard";
-    } catch {
-        return "/dashboard";
-    }
-}
+import { safeNext } from "@/lib/helpers/safe-next";
 
 export async function GET(request: Request) {
     const { searchParams, origin } = new URL(request.url);

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { fail, firstIssue } from "@/lib/action-helpers";
+import { safeNext } from "@/lib/helpers/safe-next";
 import { createClient } from "@/lib/supabase/server";
 import { signInSchema, signUpSchema } from "@/lib/validations/auth.schema";
 import type { ActionResult } from "@/types/action-result";
@@ -43,29 +44,6 @@ export async function signOut(): Promise<void> {
     await supabase.auth.signOut();
     revalidatePath("/", "layout");
     redirect("/login");
-}
-
-/** Return a safe same-origin path, or null when no custom path is supplied. */
-function safeNext(value: string): string | null {
-    if (
-        !value ||
-        value === "/dashboard" ||
-        !value.startsWith("/") ||
-        value.startsWith("//") ||
-        value.includes("\\") ||
-        /[\u0000-\u001f\u007f]/.test(value)
-    ) {
-        return null;
-    }
-
-    try {
-        const parsed = new URL(value, "https://promanage.invalid");
-        return parsed.origin === "https://promanage.invalid"
-            ? `${parsed.pathname}${parsed.search}${parsed.hash}`
-            : null;
-    } catch {
-        return null;
-    }
 }
 
 /** Resolve the public request origin behind local and reverse-proxy hosting. */
@@ -122,7 +100,7 @@ export async function signInWithGoogle(
 
     // Keep the default callback URL clean so it exactly matches the common
     // Supabase Redirect URL allowlist entry. Only custom safe paths add `next`.
-    if (safeNextPath) {
+    if (safeNextPath !== "/dashboard") {
         callbackUrl.searchParams.set("next", safeNextPath);
     }
 
