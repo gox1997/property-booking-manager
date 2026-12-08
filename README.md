@@ -11,24 +11,15 @@ A property-management web application for managing accommodation properties, gue
 
 ## Screenshots and demo
 
-Replace the placeholders below with current screenshots or a short GIF from the deployed application. Use synthetic guest and booking data only; never publish real personal data, access tokens, or credentials.
 
 | Dashboard | Properties |
-|---|---|
-| `docs/assets/screenshots/dashboard.png` | `docs/assets/screenshots/properties.png` |
-| <!-- Add dashboard screenshot --> | <!-- Add properties screenshot --> |
+| :---: | :---: |
+| <img src="./docs/assets/screenshots/dashboard.png" alt="ProManage Dashboard" width="420" /> | <img src="./docs/assets/screenshots/properties.png" alt="ProManage Properties" width="420" /> |
 
 | Bookings | Booking workflow |
-|---|---|
-| `docs/assets/screenshots/bookings.png` | `docs/assets/screenshots/booking-flow.gif` |
-| <!-- Add bookings screenshot --> | <!-- Add booking-flow GIF --> |
+| :---: | :---: |
+| <img src="./docs/assets/screenshots/bookings.png" alt="ProManage Bookings" width="420" /> | <img src="./docs/assets/screenshots/booking-flow.gif" alt="ProManage Booking Workflow" width="420" /> |
 
-Suggested capture checklist:
-- Dashboard with realistic synthetic metrics.
-- Properties table with a few sample properties.
-- Guest directory using fictional guest records.
-- Booking list showing more than one booking status.
-- Creating a booking and demonstrating that overlapping dates are rejected.
 
 ---
 
@@ -323,20 +314,6 @@ The deployed demo is available at [https://property-booking-manager.vercel.app/]
 ├── proxy.ts                  # Next.js request proxy
 └── package.json
 ```
-
----
-
-## Current limitations and next improvements
-
-The following are useful follow-up engineering tasks, not features claimed as complete:
-
-- Add Playwright end-to-end coverage for authentication and the main property, guest, and booking workflows.
-- Add integration tests for RLS isolation using two separate users.
-- Add booking guest-count data and enforce `properties.max_guests` if guest capacity is intended to be a booking rule.
-- Define and enforce allowed booking status transitions.
-- Review whether storing guest identity-document information is necessary; minimize and protect sensitive personal data.
-- Add a public product/portfolio landing page and a safe read-only demo account or seeded demo environment.
-- Add screenshots/GIFs to the documentation placeholders above.
 
 ---
 
