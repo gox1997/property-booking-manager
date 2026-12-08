@@ -4,7 +4,7 @@ import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 export const metadata: Metadata = {
-    title: "ProManage | Property management",
+    title: "ProManage | ProManage – Property & Guest Booking Management",
     description: "A thoughtful home for your short-term rental business.",
 };
 export const viewport: Viewport = {
