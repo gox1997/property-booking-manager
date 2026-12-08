@@ -1,15 +1,29 @@
-import { AppShell } from "@/components/manager/app-shell";
-import { Dashboard } from "@/components/manager/dashboard";
-import { ManagerProvider } from "@/components/manager/store";
-import { loadManagerData } from "@/lib/data/load-manager-data";
+import Link from "next/link";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Building2, CalendarCheck2, Check, ChevronRight, CircleDollarSign, Code2, House, LockKeyhole, ShieldCheck, Sparkles } from "lucide-react";
+import { ProductPreview } from "@/components/product-preview";
 
-export default async function Page() {
-    const data = await loadManagerData();
-    return (
-        <ManagerProvider data={data}>
-            <AppShell>
-                <Dashboard />
-            </AppShell>
-        </ManagerProvider>
-    );
+const features = [
+  { icon: CircleDollarSign, title: "Occupancy & revenue", text: "Keep a pulse on active stays, upcoming arrivals, and revenue—all from one clear overview." },
+  { icon: Building2, title: "Properties, organized", text: "Bring your listings, nightly rates, guest capacity, and availability together in one place." },
+  { icon: CalendarCheck2, title: "Bookings without conflicts", text: "Date-range validation helps prevent overlaps and keeps invalid reservations out of your calendar." },
+  { icon: ShieldCheck, title: "Your data stays yours", text: "Database row-level security keeps each host’s properties, bookings, and guests isolated." },
+];
+const stack = ["Next.js App Router", "TypeScript", "Tailwind CSS", "PostgreSQL & RLS", "Google OAuth", "Vitest"];
+
+function Brand() { return <Link href="/" className="landing-brand"><span><House size={18} strokeWidth={2.2} /></span>ProManage</Link>; }
+
+export default function Page() {
+  return <div className="marketing">
+    <header className="landing-header"><div className="landing-container header-inner"><Brand /><nav aria-label="Main navigation" className="landing-nav"><a href="#features">Features</a><a href="#preview">Product preview</a><a href="#tech-stack">Tech stack</a></nav><div className="header-actions"><Link className="sign-in" href="/login">Sign in</Link><Link className="button button-outline header-register" href="/register">Create account</Link><Link className="button button-primary header-demo" href="/demo">View product preview <ArrowUpRight size={15} /></Link></div></div></header>
+    <main>
+      <section className="hero landing-container"><div className="hero-copy"><div className="hero-badge"><Sparkles size={14} /> <span>PORTFOLIO PROJECT</span><i /> FULL-STACK PROPERTY MANAGEMENT</div><h1>Effortless Property &amp; Guest <span>Booking Management.</span></h1><p className="hero-description">Effortless property & guest booking management. Keep your properties, guests, and reservations beautifully in sync—all from one place.</p><div className="hero-actions"><Link className="button button-primary button-large" href="/demo">View illustrative preview <ArrowRight size={17} /></Link><Link className="button button-outline button-large" href="/login">Sign in / Register <ChevronRight size={16} /></Link></div><p className="hero-caption"><span className="caption-check"><Check size={12} /></span> No registration required <span>·</span> Illustrative sample interface</p></div>
+        <div className="hero-preview"><div className="preview-label"><span><span className="live-dot" /> A BETTER VIEW OF YOUR BUSINESS</span><span>ILLUSTRATIVE DASHBOARD <ArrowDownLeft size={14} /></span></div><ProductPreview showTabs={false} /></div>
+      </section>
+      <section id="features" className="features-section"><div className="landing-container"><div className="section-heading split-heading"><div><p className="section-kicker"><span /> THE ESSENTIALS, SIMPLIFIED</p><h2>Less busywork.<br />More room to host.</h2></div><p>From the first booking to the final check-out, keep the details in order and your attention where it matters.</p></div><div className="feature-grid">{features.map(({icon: Icon, title, text}) => <article className="feature-card" key={title}><div className="feature-icon"><Icon size={20} /></div><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
+      <section id="preview" className="showcase-section"><div className="landing-container"><div className="section-heading centered-heading"><p className="section-kicker"><span /> TAKE A CLOSER LOOK</p><h2>Everything has its place.</h2><p>Explore an illustrative mockup of the workspace with sample data. The actual interface may differ.</p></div><ProductPreview /></div></section>
+      <section id="tech-stack" className="engineering-section"><div className="landing-container engineering-grid"><div><p className="section-kicker"><span /> BUILT WITH INTENTION</p><h2>Thoughtful on the surface.<br />Solid underneath.</h2><p className="engineering-copy">A full-stack portfolio project built with modern tools, practical safeguards, and the details that make a difference.</p><div className="stack-list">{stack.map(item => <span key={item}><span />{item}</span>)}</div></div><div className="quality-card"><div className="quality-icon"><LockKeyhole size={20} /></div><p className="quality-kicker">BUILT TO BE RELIABLE</p><h3>Quality & security, considered.</h3><p>Good software should be as considered behind the scenes as it is on the screen.</p><ul><li><Check size={16} /> Illustrative preview with sample data</li><li><Check size={16} /> Booking overlap validation and unit tests</li><li><Check size={16} /> Responsive interface with keyboard access</li><li><Check size={16} /> Row-level data isolation</li></ul></div></div></section>
+      <section className="cta-section"><div className="landing-container"><div className="cta-card"><div><p className="section-kicker"><span /> SEE IT FOR YOURSELF</p><h2>A better way to stay on top of it all.</h2><p>See an illustrative preview without creating an account.</p></div><div className="cta-actions"><Link className="button button-primary button-large" href="/demo">View illustrative preview <ArrowRight size={17} /></Link><a className="button button-outline button-large" href="https://github.com/gox1997/property-booking-manager" target="_blank" rel="noreferrer"><Code2 size={17} /> View on GitHub</a></div></div></div></section>
+    </main>
+    <footer className="landing-footer"><div className="landing-container footer-inner"><div><Brand /><p>More room for better hosting.</p></div><div className="footer-links"><a href="#features">Features</a><a href="#preview">Preview</a><a href="#tech-stack">Tech stack</a><a href="https://github.com/gox1997/property-booking-manager">GitHub</a></div><span>© {new Date().getFullYear()} ProManage. Built with care.</span></div></footer>
+  </div>;
 }
